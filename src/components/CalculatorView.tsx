@@ -21,6 +21,14 @@ import { ConcentrationUnit, TreatmentMode } from '../lib/types';
 import { RangeGauge } from './RangeGauge';
 import { VolumeHelperModal } from './VolumeHelperModal';
 
+const POOL_PRESETS: Array<{ id: string; name: string; volumeM3: number }> = [
+  { id: 'principal', name: 'Piscina principal', volumeM3: 1000 },
+  { id: 'infantil', name: 'Piscina infantil', volumeM3: 12 },
+  { id: 'interior', name: 'Piscina climatizada interior', volumeM3: 50 },
+  { id: 'exterior', name: 'Piscina climatizada exterior', volumeM3: 100 },
+  { id: 'habitaciones', name: 'Piscinas habitaciones', volumeM3: 8 },
+];
+
 interface CalculatorViewProps {
   mode: TreatmentMode;
   onModeChange: (mode: TreatmentMode) => void;
@@ -91,6 +99,12 @@ export function CalculatorView({
   const heroDose = formatSmartDose(activeResult.litersNeeded);
   const deltaPhValue = Math.max(0, Number((currentPh - targetPh).toFixed(2)));
   const deltaPpmValue = Math.max(0, Number((targetPpm - currentPpm).toFixed(1)));
+  const activePool = POOL_PRESETS.find((p) => Math.abs(volumeM3 - p.volumeM3) < 0.01) ?? null;
+  const volumeStep = volumeM3 >= 200 ? 50 : volumeM3 < 20 ? 1 : 5;
+  const formattedVolume = volumeM3.toLocaleString('es-ES', {
+    minimumFractionDigits: volumeM3 % 1 === 0 ? 0 : 1,
+    maximumFractionDigits: 1,
+  });
 
   const parseDecimal = (raw: string, fallback: number, min = 0, max = 99999) => {
     const cleaned = raw.replace(',', '.').trim();
@@ -101,9 +115,10 @@ export function CalculatorView({
   };
 
   const handleCopySummary = async () => {
-    const lines: string[] = [
-      `AquaDosis — Piscina de ${formatEs(volumeM3, volumeM3 % 1 === 0 ? 0 : 1)} m³`,
-    ];
+    const poolHeader = activePool
+      ? `${activePool.name} (${formattedVolume} m³)`
+      : `Piscina de ${formattedVolume} m³`;
+    const lines: string[] = [`AquaDosis — ${poolHeader}`];
 
     if (mode === 'cloro') {
       lines.push(
@@ -208,7 +223,7 @@ export function CalculatorView({
                 htmlFor="volume-m3"
                 className="text-xs font-medium text-slate-700"
               >
-                Volumen de la piscina (m³)
+                Piscina y metros cúbicos
               </label>
               <button
                 type="button"
@@ -220,14 +235,46 @@ export function CalculatorView({
               </button>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="space-y-1.5" role="group" aria-label="Piscinas rápidas">
+              {POOL_PRESETS.map((preset) => {
+                const isActive = activePool?.id === preset.id;
+                return (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    onClick={() => onVolumeChange(preset.volumeM3)}
+                    className={`w-full min-h-[42px] px-3 py-2 rounded-lg text-left flex items-center justify-between gap-3 transition-colors cursor-pointer ${
+                      isActive
+                        ? 'bg-slate-900 text-white'
+                        : 'bg-slate-50 border border-slate-200 text-slate-800 hover:bg-slate-100'
+                    }`}
+                  >
+                    <span className="text-xs sm:text-sm font-medium truncate">
+                      {preset.name}
+                    </span>
+                    <span
+                      className={`font-mono text-xs font-medium tabular-nums whitespace-nowrap shrink-0 ${
+                        isActive ? 'text-slate-200' : 'text-slate-500'
+                      }`}
+                    >
+                      {preset.volumeM3.toLocaleString('es-ES')} m³
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="flex items-center gap-2 pt-1">
               <button
                 type="button"
-                onClick={() => onVolumeChange(Math.max(1, Number((volumeM3 - 5).toFixed(1))))}
-                className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 active:bg-slate-100 transition-colors cursor-pointer shrink-0"
-                aria-label="Restar 5 m³"
+                onClick={() =>
+                  onVolumeChange(Math.max(1, Number((volumeM3 - volumeStep).toFixed(1))))
+                }
+                className="min-h-[44px] min-w-[44px] px-2 flex items-center justify-center gap-0.5 rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 active:bg-slate-100 transition-colors cursor-pointer shrink-0 font-mono text-xs"
+                aria-label={`Restar ${volumeStep} m³`}
               >
-                <Minus className="w-4 h-4" />
+                <Minus className="w-3.5 h-3.5" />
+                {volumeStep}
               </button>
               <div className="relative flex-1">
                 <input
@@ -238,8 +285,9 @@ export function CalculatorView({
                   inputMode="decimal"
                   value={volumeM3}
                   onChange={(e) =>
-                    onVolumeChange(parseDecimal(e.target.value, 0, 0, 5000))
+                    onVolumeChange(parseDecimal(e.target.value, 0, 0, 10000))
                   }
+                  aria-label="Metros cúbicos manuales"
                   className="no-spinner w-full min-h-[44px] pl-3.5 pr-12 rounded-lg border border-slate-300 bg-white font-mono text-base font-medium tabular-nums text-slate-900 focus:outline-none focus:border-[#026aa2] focus:ring-2 focus:ring-[#026aa2]/20"
                 />
                 <span className="absolute right-3.5 top-1/2 -translate-y-1/2 font-mono text-xs text-slate-500 pointer-events-none">
@@ -248,29 +296,15 @@ export function CalculatorView({
               </div>
               <button
                 type="button"
-                onClick={() => onVolumeChange(Number((volumeM3 + 5).toFixed(1)))}
-                className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 active:bg-slate-100 transition-colors cursor-pointer shrink-0"
-                aria-label="Sumar 5 m³"
+                onClick={() =>
+                  onVolumeChange(Math.min(10000, Number((volumeM3 + volumeStep).toFixed(1))))
+                }
+                className="min-h-[44px] min-w-[44px] px-2 flex items-center justify-center gap-0.5 rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 active:bg-slate-100 transition-colors cursor-pointer shrink-0 font-mono text-xs"
+                aria-label={`Sumar ${volumeStep} m³`}
               >
-                <Plus className="w-4 h-4" />
+                <Plus className="w-3.5 h-3.5" />
+                {volumeStep}
               </button>
-            </div>
-
-            <div className="flex flex-wrap gap-1.5">
-              {[25, 40, 50, 80, 100].map((preset) => (
-                <button
-                  key={preset}
-                  type="button"
-                  onClick={() => onVolumeChange(preset)}
-                  className={`min-h-[34px] px-2.5 text-xs font-mono tabular-nums rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                    Math.abs(volumeM3 - preset) < 0.01
-                      ? 'bg-slate-900 text-white'
-                      : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-                  }`}
-                >
-                  {preset} m³
-                </button>
-              ))}
             </div>
           </div>
 
@@ -698,11 +732,17 @@ export function CalculatorView({
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-5 pb-6 border-b border-slate-200">
             <div className="space-y-1.5">
               <div className="text-xs text-slate-600">
+                {activePool && (
+                  <>
+                    <span className="font-medium text-slate-900">{activePool.name}</span>
+                    <span aria-hidden="true" className="mx-2 text-slate-300">·</span>
+                  </>
+                )}
                 {mode === 'cloro'
                   ? `Hipoclorito sódico al ${formatEs(naoclPercent, 1)}% ${naoclUnit === 'wpv' ? 'p/v' : 'p/p'}`
                   : `Ácido sulfúrico al ${formatEs(acidPercent, 1)}% p/p`}
                 <span aria-hidden="true" className="mx-2 text-slate-300">·</span>
-                <span>{formatEs(volumeM3, volumeM3 % 1 === 0 ? 0 : 1)} m³</span>
+                <span className="font-mono tabular-nums">{formattedVolume} m³</span>
               </div>
               <div className="flex items-baseline gap-2.5">
                 <span className="text-5xl sm:text-6xl font-mono font-semibold tracking-tight tabular-nums text-slate-900">
