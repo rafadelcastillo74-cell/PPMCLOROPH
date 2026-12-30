@@ -30,7 +30,7 @@ jobs:
         run: npm install --no-audit --no-fund --legacy-peer-deps
 
       - name: Compilar aplicación
-        run: npm run build
+        run: npm run build && touch dist/.nojekyll
 
       - name: Subir artefacto de Pages
         uses: actions/upload-pages-artifact@v3
