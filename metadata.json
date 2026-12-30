@@ -1,0 +1,6 @@
+{
+  "name": "AquaDosis — Calculadora de Piscinas",
+  "description": "Calculadora precisa de dosificación para piscinas: hipoclorito sódico (cloro líquido) y ácido sulfúrico (pH menos) según volumen, concentración y valores objetivo.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
