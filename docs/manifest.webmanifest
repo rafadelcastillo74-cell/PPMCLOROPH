@@ -1,0 +1,33 @@
+{
+  "id": "./",
+  "name": "AquaDosis — Calculadora de Piscinas",
+  "short_name": "AquaDosis",
+  "description": "Calculadora de dosificación de cloro líquido (hipoclorito sódico) y pH menos (ácido sulfúrico) para piscinas.",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "theme_color": "#066698",
+  "background_color": "#f6f8fa",
+  "icons": [
+    {
+      "src": "./pwa-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./pwa-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./pwa-maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

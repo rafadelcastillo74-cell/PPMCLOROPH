@@ -334,7 +334,7 @@ export function CalculatorView({
                     inputMode="decimal"
                     value={naoclPercent}
                     onChange={(e) =>
-                      onNaoclPercentChange(parseDecimal(e.target.value, 12.5, 0.5, 25))
+                      onNaoclPercentChange(parseDecimal(e.target.value, 14, 0.5, 25))
                     }
                     className="no-spinner w-full min-h-[44px] pl-3.5 pr-9 rounded-lg border border-slate-300 bg-white font-mono text-base font-medium tabular-nums text-slate-900 focus:outline-none focus:border-[#026aa2] focus:ring-2 focus:ring-[#026aa2]/20"
                   />
@@ -375,7 +375,8 @@ export function CalculatorView({
                 {[
                   { val: 5, label: '5% (lejía)' },
                   { val: 10, label: '10%' },
-                  { val: 12.5, label: '12,5% (150 g/L)' },
+                  { val: 12.5, label: '12,5%' },
+                  { val: 14, label: '14%' },
                   { val: 15, label: '15%' },
                 ].map((preset) => (
                   <button
